@@ -81,6 +81,9 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
 
 #installBtn{white-space:nowrap}#installBtn[hidden]{display:none!important}
 @media(max-width:480px){.top{align-items:flex-start}.top>div:last-child{max-width:48%}.top .pill{display:none}}
+
+/* Cloud account and sync */
+.auth-card{margin:0 0 18px;background:linear-gradient(145deg,#191b20,#17191e);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.auth-form{display:flex;align-items:end;gap:8px;flex:1;min-width:min(100%,320px)}.auth-form>div{flex:1;min-width:150px}.auth-form input{padding:10px}.auth-status{font-size:12px;color:var(--muted);margin-top:7px}.auth-user{font-size:13px;color:var(--green);font-weight:700;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -91,6 +94,20 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
   </header>
   <h1>Każdy kilometr<br>ma znaczenie.</h1>
   <p class="intro">Rejestruj biegi na bieżni, obserwuj postępy i buduj swoją historię.</p>
+  <section class="auth-card" aria-label="Konto i synchronizacja">
+    <div class="auth-row" id="authSignedOut">
+      <form class="auth-form" id="authForm">
+        <div><label for="authEmail">E-mail do synchronizacji</label><input id="authEmail" type="email" autocomplete="email" placeholder="twoj@email.com" required></div>
+        <button type="submit" id="authSubmit">Wyślij link logowania</button>
+      </form>
+    </div>
+    <div class="auth-row" id="authSignedIn" hidden>
+      <div><div class="auth-user" id="authUser"></div><div class="auth-status">Treningi są synchronizowane z chmurą.</div></div>
+      <button type="button" class="secondary" id="authSignOut">Wyloguj</button>
+    </div>
+    <div class="auth-status" id="authStatus" role="status">Zaloguj się, aby przechowywać treningi w chmurze i korzystać z nich na innych urządzeniach.</div>
+  </section>
+
 
   <nav class="nav" aria-label="Nawigacja"><button type="button" class="active" id="tabDashboard">📊 Dashboard</button><button type="button" id="tabChallenges">🏆 RunTrack Challenges</button><button type="button" class="wrapped-tab" id="wrappedBtn" hidden>✨ Wrapped 2027</button></nav>
   <main class="grid view" id="dashboardView">
@@ -159,7 +176,7 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
       <div class="muted" style="font-size:11px;margin-top:12px">Kilometry z kilku treningów tego samego dnia sumują się. Wyzwania miesięczne odnawiają się automatycznie wraz z nowym miesiącem.</div>
     </div>
   </section>
-  <p class="footer">RunTrack • Dane pozostają w pamięci tej przeglądarki na tym urządzeniu. Eksportuj kopię zapasową, aby ich nie stracić.</p>
+  <p class="footer">RunTrack • Po zalogowaniu Twoje treningi są bezpiecznie synchronizowane z Twoim kontem.</p>
 </div>
 
 <div class="wrapped-overlay" id="wrappedOverlay" aria-hidden="true">
@@ -170,12 +187,68 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
 </div>
 
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
 <script>
 (() => {
   const KEY='runtrack-workouts-v1';
   // Startowy punkt streaka: użytkownik skorygował wynik na 799 dni (17.12.2026).
   const BASE_DATE='2026-12-17', BASE_STREAK=799;
   const $=id=>document.getElementById(id);
+  const supabaseClient=window.supabase.createClient('https://rwghwlwckqlfvvpyzztc.supabase.co','sb_publishable_AUGVJaAK1Od_yhXPI_FlcQ_iOxyl4WC');
+  let currentUser=null, cloudSyncBusy=false, cloudSyncAgain=false;
+  function setAuthStatus(message,isError=false){$('authStatus').textContent=message;$('authStatus').style.color=isError?'#ff9b80':'var(--muted)'}
+  function updateAuthUI(){
+    $('authSignedOut').hidden=!!currentUser;$('authSignedIn').hidden=!currentUser;
+    if(currentUser)$('authUser').textContent='Zalogowano: '+currentUser.email;
+  }
+  async function syncCloudRuns(){
+    if(!currentUser)return;
+    if(cloudSyncBusy){cloudSyncAgain=true;return}
+    cloudSyncBusy=true;
+    try{
+      do{
+        cloudSyncAgain=false;
+        const rows=runs.map(r=>({id:Number(r.id),user_id:currentUser.id,date:r.date,distance:r.distance,seconds:r.seconds,notes:r.notes||''}));
+        if(rows.length){const {error}=await supabaseClient.from('workouts').upsert(rows,{onConflict:'user_id,id'});if(error)throw error}
+      }while(cloudSyncAgain);
+      setAuthStatus('✓ Zapisano w chmurze. Treningi są dostępne po zalogowaniu na innym urządzeniu.');
+    }catch(error){setAuthStatus('Nie udało się zsynchronizować: '+error.message,true)}
+    finally{cloudSyncBusy=false}
+  }
+  async function loadCloudWorkouts(user){
+    setAuthStatus('Pobieram treningi z chmury…');
+    try{
+      const {data,error}=await supabaseClient.from('workouts').select('id,date,distance,seconds,notes').order('date',{ascending:true});
+      if(error)throw error;
+      const merged=new Map();
+      (data||[]).forEach(r=>merged.set(Number(r.id),{id:Number(r.id),date:r.date,distance:Number(r.distance),seconds:Number(r.seconds),notes:r.notes||''}));
+      runs.forEach(r=>merged.set(Number(r.id),r));
+      runs=Array.from(merged.values()).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+      localStorage.setItem(KEY,JSON.stringify(runs));
+      await syncCloudRuns();render();
+    }catch(error){setAuthStatus('Błąd synchronizacji: '+error.message,true)}
+  }
+  async function handleAuthSession(session){
+    currentUser=session?.user||null;updateAuthUI();
+    if(currentUser)await loadCloudWorkouts(currentUser);
+    else setAuthStatus('Zaloguj się, aby przechowywać treningi w chmurze i korzystać z nich na innych urządzeniach.');
+  }
+  $('authForm').addEventListener('submit',async e=>{
+    e.preventDefault();const email=$('authEmail').value.trim();if(!email)return;
+    $('authSubmit').disabled=true;setAuthStatus('Wysyłam link logowania…');
+    try{
+      const {error}=await supabaseClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href}});
+      if(error)throw error;
+      setAuthStatus('Wysłaliśmy link logowania na '+email+'. Otwórz wiadomość na tym urządzeniu, a potem możesz zalogować się także na innych.');
+    }catch(error){setAuthStatus('Nie udało się wysłać linku: '+error.message,true)}
+    finally{$('authSubmit').disabled=false}
+  });
+  $('authSignOut').addEventListener('click',async()=>{
+    const {error}=await supabaseClient.auth.signOut();
+    if(error){setAuthStatus('Nie udało się wylogować: '+error.message,true);return}
+    runs=[];localStorage.removeItem(KEY);render();handleAuthSession(null);
+  });
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleAuthSession(session),0)});
   const today=()=>{const d=new Date();return localDate(d)};
   function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
   function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
@@ -185,7 +258,7 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
   const timeFmt=sec=>{const m=Math.floor(sec/60),s=sec%60;return m+' min'+(s?' '+s+' s':'')};
   let runs=[];
   try{runs=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(runs))runs=[]}catch{runs=[]}
-  function save(){localStorage.setItem(KEY,JSON.stringify(runs))}
+  function save(){localStorage.setItem(KEY,JSON.stringify(runs));if(currentUser)syncCloudRuns()}
   function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
   function streakValue(){
     const dates=new Set(runs.map(r=>r.date));
@@ -322,6 +395,7 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
   $('calendarNext').addEventListener('click',()=>{if(calendarYearSelected<new Date().getFullYear()){calendarYearSelected++;renderCalendar()}});
   $('tabDashboard').addEventListener('click',()=>showView('dashboard'));
   $('tabChallenges').addEventListener('click',()=>showView('challenges'));
+  supabaseClient.auth.getSession().then(({data,error})=>{if(error)setAuthStatus('Błąd logowania: '+error.message,true);else handleAuthSession(data.session)});
   $('date').value=today();
   $('runForm').addEventListener('submit',e=>{
     e.preventDefault();
@@ -332,7 +406,7 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
   });
   $('workouts').addEventListener('click',e=>{
     const id=Number(e.target.dataset.del);if(!id)return;
-    if(confirm('Usunąć ten trening?')){runs=runs.filter(r=>r.id!==id);save();render();toast('Trening usunięty.')}
+    if(confirm('Usunąć ten trening?')){runs=runs.filter(r=>r.id!==id);save();if(currentUser)supabaseClient.from('workouts').delete().eq('id',id).then(({error})=>{if(error)setAuthStatus('Nie udało się usunąć treningu z chmury: '+error.message,true)});render();toast('Trening usunięty.')}
   });
   $('export').addEventListener('click',()=>{
     const blob=new Blob([JSON.stringify({app:'RunTrack',version:1,baseDate:BASE_DATE,baseStreak:BASE_STREAK,runs},null,2)],{type:'application/json'});
