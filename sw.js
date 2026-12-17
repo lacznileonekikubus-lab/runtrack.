@@ -1,11 +1,10 @@
 
-const CACHE_NAME = "runtrack-v1";
+const CACHE_NAME = "runtrack-v2";
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./icons/icon.svg"
 ];
 
 self.addEventListener("install", (event) => {
