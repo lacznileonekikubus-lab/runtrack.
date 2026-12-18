@@ -84,6 +84,41 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
 
 /* Cloud account and sync */
 .auth-card{margin:0 0 18px;background:linear-gradient(145deg,#191b20,#17191e);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.auth-form{display:flex;align-items:end;gap:8px;flex:1;min-width:min(100%,320px)}.auth-form>div{flex:1;min-width:150px}.auth-form input{padding:10px}.auth-status{font-size:12px;color:var(--muted);margin-top:7px}.auth-user{font-size:13px;color:var(--green);font-weight:700;overflow-wrap:anywhere}
+
+/* MONTHLY RUNTRACK RECAP */
+.monthly-tab{background:linear-gradient(120deg,#5b4acb,#a66cff)!important;color:#fff!important;border:0!important;font-size:12px}
+.monthly-overlay{position:fixed;inset:0;z-index:1200;display:none;background:#090a10;color:#fff;overflow:hidden}
+.monthly-overlay.open{display:flex;flex-direction:column}
+.monthly-top{position:absolute;z-index:3;top:0;left:0;right:0;padding:16px 18px;display:flex;align-items:center;gap:12px}
+.monthly-progress{display:flex;gap:5px;flex:1}.monthly-progress span{height:4px;flex:1;border-radius:8px;background:#ffffff35;overflow:hidden}.monthly-progress i{display:block;height:100%;background:#fff;transition:width .35s}
+.monthly-close{width:38px;height:38px;padding:0;border-radius:50%;border:1px solid #ffffff55;background:#ffffff15;color:#fff;font-size:21px}
+.monthly-stage{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;flex:1;min-height:0;padding:75px 22px 85px;overflow:hidden;transition:background .6s ease}
+.monthly-stage:before,.monthly-stage:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(8px);pointer-events:none;animation:monthlyFloat 11s ease-in-out infinite alternate}
+.monthly-stage:before{width:75vw;height:75vw;right:-30%;top:-40%;background:#ffffff12}.monthly-stage:after{width:60vw;height:60vw;left:-30%;bottom:-40%;background:#ffcf6a16;animation-delay:-4s}
+@keyframes monthlyFloat{to{transform:translate(5vw,7vh) scale(1.16)}}
+.monthly-slide{width:min(820px,100%);max-height:100%;overflow:auto;animation:monthlyEnter .65s cubic-bezier(.16,1,.3,1) both}
+@keyframes monthlyEnter{from{opacity:0;transform:translateY(25px) scale(.97);filter:blur(7px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.monthly-kicker{font-size:11px;letter-spacing:3px;font-weight:900;color:#ffffffb8;margin-bottom:16px;text-transform:uppercase}
+.monthly-title{font-size:clamp(38px,8vw,82px);line-height:.98;letter-spacing:-.065em;font-weight:950;margin:0 0 16px}
+.monthly-number{font-size:clamp(68px,16vw,150px);font-weight:1000;line-height:.9;letter-spacing:-.08em;margin:12px 0 18px;overflow-wrap:anywhere}
+.monthly-number small{font-size:.25em;letter-spacing:-.02em}
+.monthly-copy{font-size:clamp(15px,2.4vw,22px);color:#ffffffd9;line-height:1.4;max-width:620px}
+.monthly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;max-width:650px}
+.monthly-stat{background:#ffffff17;border:1px solid #ffffff30;border-radius:16px;padding:15px;min-width:0}
+.monthly-stat b{display:block;font-size:clamp(24px,5vw,39px);letter-spacing:-1.5px;overflow-wrap:anywhere}
+.monthly-stat span{display:block;font-size:10px;color:#ffffffb8;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.monthly-orb{width:min(44vw,230px);aspect-ratio:1;border-radius:50%;margin:22px auto;display:grid;place-items:center;font-size:clamp(60px,12vw,100px);background:radial-gradient(circle at 35% 28%,#fff5b9,#ffc04d 35%,#f05a36 70%,#7d2045);box-shadow:0 0 75px #ffb13a55;animation:monthlyPulse 3.5s ease-in-out infinite}
+@keyframes monthlyPulse{50%{transform:translateY(-10px) rotate(7deg) scale(1.04);filter:saturate(1.2)}}
+.monthly-bars{display:flex;align-items:end;gap:8px;height:150px;margin:22px 0 12px}
+.monthly-bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0}
+.monthly-bar i{width:min(100%,55px);min-height:4px;border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,#fff0a8,#ff7138);transform-origin:bottom;animation:monthlyRise .85s cubic-bezier(.16,1,.3,1) both}
+@keyframes monthlyRise{from{transform:scaleY(.02)}to{transform:scaleY(1)}}
+.monthly-bar b{font-size:10px}.monthly-bar small{font-size:10px;color:#ffffffb8}
+.monthly-foot{position:absolute;z-index:3;bottom:0;left:0;right:0;padding:14px 18px 19px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.monthly-foot small{font-size:9px;color:#ffffffa8;letter-spacing:1px;font-weight:800}
+.monthly-controls{display:flex;gap:8px}.monthly-controls button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:999px;padding:10px 16px}.monthly-controls button.primary{background:#fff;color:#17100d;border-color:#fff}
+@media(max-width:500px){.monthly-top{padding:12px}.monthly-stage{padding:68px 18px 82px}.monthly-foot{padding:12px}.monthly-stat{padding:12px}.monthly-bars{gap:4px;height:125px}.monthly-controls button{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.monthly-slide,.monthly-stage:before,.monthly-stage:after,.monthly-orb,.monthly-bar i{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -96,7 +131,7 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
   <p class="intro">Rejestruj biegi na bieżni, obserwuj postępy i buduj swoją historię.</p>
 
 
-  <nav class="nav" aria-label="Nawigacja"><button type="button" class="active" id="tabDashboard">📊 Dashboard</button><button type="button" id="tabChallenges">🏆 RunTrack Challenges</button><button type="button" class="wrapped-tab" id="wrappedBtn" hidden>✨ Wrapped 2027</button></nav>
+  <nav class="nav" aria-label="Nawigacja"><button type="button" class="active" id="tabDashboard">📊 Dashboard</button><button type="button" id="tabChallenges">🏆 RunTrack Challenges</button><button type="button" class="wrapped-tab" id="wrappedBtn" hidden>✨ Wrapped 2027</button><button type="button" class="monthly-tab" id="monthlySummaryBtn" hidden>📅 Podsumowanie miesiąca</button></nav>
   <main class="grid view" id="dashboardView">
     <section class="card streak">
       <div><small>Twój aktualny streak</small><div class="big"><span id="streak">799</span> <em>dni</em></div><div class="streak-note" id="streakNote">799 dni regularności. Cel: 20 000 dni.</div><div class="goal-line"><span id="levelLabel">RUNTRACK LEVEL 08</span><span id="goalPercent">4,0% celu</span></div><div class="goal-track"><div id="goalBar"></div></div><div class="goal-caption"><span><b id="daysLeft">19 201</b> dni do celu</span><span>CEL: 20 000</span></div></div>
@@ -480,6 +515,92 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);co
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
+})();
+</script>
+
+<div class="monthly-overlay" id="monthlyOverlay" aria-hidden="true">
+  <div class="monthly-top"><div class="monthly-progress" id="monthlyProgress"></div><button type="button" class="monthly-close" id="monthlyClose" aria-label="Zamknij">×</button></div>
+  <div class="monthly-stage" id="monthlyStage"><div class="monthly-slide" id="monthlySlide"></div></div>
+  <div class="monthly-foot"><small id="monthlyCounter">RUNTRACK · PODSUMOWANIE MIESIĄCA</small><div class="monthly-controls"><button type="button" id="monthlyPrev">← Wstecz</button><button type="button" class="primary" id="monthlyNext">Dalej →</button></div></div>
+</div>
+<script>
+(() => {
+  const KEY='runtrack-workouts-v1';
+  const $=id=>document.getElementById(id);
+  const names=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+  const shortNames=['STY','LUT','MAR','KWI','MAJ','CZE','LIP','SIE','WRZ','PAŹ','LIS','GRU'];
+  const now=new Date();
+  const first=new Date(now.getFullYear(),now.getMonth(),1);
+  first.setDate(0);
+  const year=first.getFullYear(), month=first.getMonth();
+  const monthKey=year+'-'+String(month+1).padStart(2,'0');
+  const monthName=names[month];
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const btn=$('monthlySummaryBtn');
+  btn.textContent='📅 Podsumowanie miesiąca – '+monthName;
+  btn.hidden=false;
+  let all=[];
+  try{const parsed=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(parsed))all=parsed}catch{}
+  const runs=all.filter(r=>typeof r.date==='string'&&r.date.slice(0,7)===monthKey&&Number.isFinite(Number(r.distance))&&Number.isFinite(Number(r.seconds)));
+  const km=runs.reduce((a,r)=>a+Number(r.distance),0);
+  const seconds=runs.reduce((a,r)=>a+Number(r.seconds),0);
+  const active=new Set(runs.map(r=>r.date));
+  const avgDay=km/daysInMonth;
+  const avgRun=runs.length?km/runs.length:0;
+  const dayTotals={};
+  runs.forEach(r=>dayTotals[r.date]=(dayTotals[r.date]||0)+Number(r.distance));
+  const bestDay=Object.entries(dayTotals).sort((a,b)=>b[1]-a[1])[0];
+  const longest=runs.length?Math.max(...runs.map(r=>Number(r.distance))):0;
+  const longestRun=runs.reduce((a,b)=>Number(b.distance)>Number(a.distance)?b:a,runs[0]||null);
+  const weekdayCounts=Array(7).fill(0);
+  active.forEach(d=>weekdayCounts[new Date(d+'T12:00:00').getDay()]++);
+  const weekdays=['niedzielę','poniedziałek','wtorek','środę','czwartek','piątek','sobotę'];
+  const bestWeekday=weekdays[weekdayCounts.indexOf(Math.max(...weekdayCounts))];
+  const paceRun=runs.filter(r=>Number(r.distance)>0&&Number(r.seconds)>0).reduce((a,b)=>!a||Number(b.seconds)/Number(b.distance)<Number(a.seconds)/Number(a.distance)?b:a,null);
+  const paceText=paceRun?(()=>{const p=Math.round(Number(paceRun.seconds)/Number(paceRun.distance));return Math.floor(p/60)+':'+String(p%60).padStart(2,'0')+' min/km'})():'—';
+  const fmt=n=>Number(n||0).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const duration=(()=>{const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60);return h?h+' godz. '+m+' min':m+' min'})();
+  const dateLabel='1–'+daysInMonth+' '+monthName+' '+year;
+  const noData=runs.length===0;
+  const palette=[
+    'linear-gradient(135deg,#5945a8,#9a55bb 55%,#e76b8a)',
+    'linear-gradient(135deg,#e96b35,#c83b42 55%,#76264c)',
+    'linear-gradient(135deg,#07545a,#168b82 55%,#9ab65b)',
+    'linear-gradient(135deg,#243d77,#486fc0 55%,#7ac2ca)',
+    'linear-gradient(135deg,#6a3d22,#c46c36 55%,#e6b45d)',
+    'linear-gradient(135deg,#26344e,#5a528d 55%,#b15b93)'
+  ];
+  const slides=[
+    {bg:palette[0],html:'<div class="monthly-kicker">RUNTRACK PRESENTS · '+year+'</div><h1 class="monthly-title">Podsumowanie<br>miesiąca<span style="color:#ffe27b">.</span></h1><div class="monthly-orb">📅</div><p class="monthly-copy">'+monthName+' · '+dateLabel+'</p><p class="monthly-copy">Twoja miesięczna historia biegania — zapisana kilometr po kilometrze.</p>'},
+    {bg:palette[1],html:'<div class="monthly-kicker">01 / DYSTANS</div><div class="monthly-number">'+fmt(km)+'<small> KM</small></div><h2 class="monthly-title">Tyle razem przebiegłeś.</h2><p class="monthly-copy">Łączny dystans wszystkich '+runs.length+' zapisanych treningów w '+monthName+'.</p><div class="monthly-grid"><div class="monthly-stat"><b>'+runs.length+'</b><span>treningów</span></div><div class="monthly-stat"><b>'+active.size+'</b><span>aktywnych dni</span></div></div>'},
+    {bg:palette[2],html:'<div class="monthly-kicker">02 / CZAS W RUCHU</div><div class="monthly-orb">⏱️</div><div class="monthly-number">'+duration+'</div><h2 class="monthly-title">Czas, który poświęciłeś na bieganie.</h2><p class="monthly-copy">Suma czasu ze wszystkich treningów zapisanych w tym miesiącu.</p>'},
+    {bg:palette[3],html:'<div class="monthly-kicker">03 / ŚREDNIA NA DZIEŃ</div><div class="monthly-number">'+fmt(avgDay)+'<small> KM</small></div><h2 class="monthly-title">Każdy dzień ma swoją część.</h2><p class="monthly-copy">Łączny dystans podzielony przez '+daysInMonth+' dni kalendarzowych miesiąca — także te bez treningu.</p>'},
+    {bg:palette[4],html:'<div class="monthly-kicker">04 / MAŁE WIELKIE FAKTY</div><h2 class="monthly-title">Twoje liczby miesiąca.</h2><div class="monthly-grid"><div class="monthly-stat"><b>'+fmt(avgRun)+' km</b><span>średnio na trening</span></div><div class="monthly-stat"><b>'+fmt(longest)+' km</b><span>najdłuższy bieg</span></div><div class="monthly-stat"><b>'+fmt(bestDay?bestDay[1]:0)+' km</b><span>najlepszy dzień</span></div><div class="monthly-stat"><b>'+paceText+'</b><span>najszybsze tempo</span></div></div><p class="monthly-copy" style="margin-top:16px">'+(bestDay?'Najwięcej kilometrów w jeden dzień: '+bestDay[0].split('-').reverse().join('.')+'.':'Każdy pierwszy kilometr zaczyna się od decyzji.')+'</p>'},
+    {bg:palette[5],html:'<div class="monthly-kicker">05 / TWÓJ RYTM</div><h2 class="monthly-title">Tak wyglądał Twój miesiąc.</h2><div class="monthly-grid"><div class="monthly-stat"><b>'+active.size+'/'+daysInMonth+'</b><span>dni z treningiem</span></div><div class="monthly-stat"><b>'+(runs.length?bestWeekday:'—')+'</b><span>najczęstszy dzień tygodnia</span></div></div><div class="monthly-orb">🔥</div><p class="monthly-copy">'+(noData?'W tym miesiącu nie ma zapisanych biegów. Kolejny rozdział możesz zacząć w dowolnym momencie.':'Dobra robota! Każdy trening to kolejny rozdział Twojej historii.')+'</p><div class="monthly-kicker" style="margin-top:22px">RUNTRACK · KEEP MOVING</div>'}
+  ];
+  let index=0,touchX=0;
+  function render(){
+    const item=slides[index];
+    $('monthlyStage').style.background=item.bg;
+    $('monthlySlide').innerHTML=item.html;
+    $('monthlyProgress').innerHTML=slides.map((_,i)=>'<span><i style="width:'+(i<index?100:i===index?100:0)+'%"></i></span>').join('');
+    $('monthlyCounter').textContent='RUNTRACK · '+monthName.toUpperCase()+' '+year+' · '+String(index+1).padStart(2,'0')+'/'+slides.length;
+    $('monthlyPrev').disabled=index===0;
+    $('monthlyPrev').style.opacity=index===0?'.35':'1';
+    $('monthlyNext').textContent=index===slides.length-1?'Od początku ↻':'Dalej →';
+  }
+  function open(){index=0;$('monthlyOverlay').classList.add('open');$('monthlyOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';render()}
+  function close(){$('monthlyOverlay').classList.remove('open');$('monthlyOverlay').setAttribute('aria-hidden','true');document.body.style.overflow=''}
+  function next(){index=index===slides.length-1?0:index+1;render()}
+  function prev(){if(index>0){index--;render()}}
+  btn.addEventListener('click',open);
+  $('monthlyClose').addEventListener('click',close);
+  $('monthlyNext').addEventListener('click',next);
+  $('monthlyPrev').addEventListener('click',prev);
+  $('monthlyOverlay').addEventListener('click',e=>{if(e.target===$('monthlyOverlay'))close()});
+  document.addEventListener('keydown',e=>{if(!$('monthlyOverlay').classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
+  $('monthlyStage').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].screenX},{passive:true});
+  $('monthlyStage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchX;if(Math.abs(dx)>55){if(dx<0)next();else prev()}},{passive:true});
 })();
 </script>
 </body>
